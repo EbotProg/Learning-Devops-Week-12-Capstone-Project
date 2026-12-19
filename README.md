@@ -45,7 +45,7 @@ docs/               case study, architecture, demo script, metrics
 ```bash
 # 0. Tools + code (the repo goes in /tmp: provider downloads are too big for CloudShell's 1 GB home;
 #    state is in S3, so losing /tmp loses nothing)
-git clone https://github.com/EbotProg/capstone.git /tmp/capstone && cd /tmp/capstone
+git clone https://github.com/EbotProg/Learning-Devops-Week-12-Capstone-Project.git /tmp/capstone && cd /tmp/capstone
 bash scripts/setup-cloudshell.sh && source ~/.bashrc
 [ -d ~/w9 ] || git clone https://github.com/EbotProg/Learning-Devops-Week-9-Kubernetes-Fundamentals-and-Amazon-EKS.git ~/w9
 

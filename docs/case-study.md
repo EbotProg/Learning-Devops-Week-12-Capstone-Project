@@ -1,7 +1,7 @@
 # One command from an empty AWS account to a secure, observable app on EKS
 
 **Achale Ebot** · DevOps training capstone · December 2026
-Repos: [capstone](https://github.com/EbotProg/capstone) · [app + CI](https://github.com/EbotProg/Learning-Devops-Week-3-Docker-Deep-Dive) · [GitOps](https://github.com/EbotProg/Learning-Devops-Week-9-Kubernetes-Fundamentals-and-Amazon-EKS) · Demo: [[VIDEO LINK]]
+Repos: [capstone](https://github.com/EbotProg/Learning-Devops-Week-12-Capstone-Project) · [app + CI](https://github.com/EbotProg/Learning-Devops-Week-3-Docker-Deep-Dive) · [GitOps](https://github.com/EbotProg/Learning-Devops-Week-9-Kubernetes-Fundamentals-and-Amazon-EKS) · Demo: [[VIDEO LINK]]
 
 > **Before publishing:** replace every `[[...]]` with values from `docs/metrics.md`
 > (`scripts/measure.sh`) and your Week 9 notes. Numbers already filled in come from
