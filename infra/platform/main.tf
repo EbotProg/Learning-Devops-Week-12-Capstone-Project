@@ -33,8 +33,8 @@ module "vpc" {
   cidr = var.vpc_cidr
   azs  = local.azs
 
-  private_subnets = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 3, i)]      # /19 each: room for pod IPs (VPC CNI)
-  public_subnets  = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 3, i + 4)]  # /19 each
+  private_subnets = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 3, i)]     # /19 each: room for pod IPs (VPC CNI)
+  public_subnets  = [for i, _ in local.azs : cidrsubnet(var.vpc_cidr, 3, i + 4)] # /19 each
 
   enable_nat_gateway   = true
   single_nat_gateway   = true # cost trade-off: one NAT instead of one per AZ
@@ -74,6 +74,19 @@ module "eks" {
     coredns        = {}
     kube-proxy     = {}
     metrics-server = {} # needed by the HPA in the Helm chart
+  }
+
+  # The EKS metrics-server add-on listens on 10251. The module's default node SG rules
+  # don't open it to the control plane, so the HPA couldn't read CPU metrics.
+  node_security_group_additional_rules = {
+    ingress_cluster_metrics_server = {
+      description                   = "Control plane to metrics-server"
+      protocol                      = "tcp"
+      from_port                     = 10251
+      to_port                       = 10251
+      type                          = "ingress"
+      source_cluster_security_group = true
+    }
   }
 
   eks_managed_node_groups = {

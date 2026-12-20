@@ -75,6 +75,10 @@ helm upgrade --install external-secrets external-secrets/external-secrets -n ext
   --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"="$ESO_ROLE" \
   --wait --timeout 10m
 
+# A helm upgrade regenerates the LBC webhook certificate; running pods keep the old one until restarted.
+kubectl -n kube-system rollout restart deploy/aws-load-balancer-controller
+kubectl -n kube-system rollout status deploy/aws-load-balancer-controller --timeout=180s
+
 kubectl apply -f "$W9_DIR/eks/cluster-secret-store.yaml"
 kubectl wait --for=condition=Ready clustersecretstore --all --timeout=120s
 
@@ -91,9 +95,19 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n 
 
 # Any plain Kubernetes manifests in monitoring/ (PrometheusRules, dashboard ConfigMaps).
 # Helm values files have no top-level apiVersion, so they're skipped.
+kubectl create namespace crud --dry-run=client -o yaml | kubectl apply -f -
+# Week 11 NetworkPolicy template: fill in this VPC's public subnets (where the ALB lives).
+# Only 2 AZs now, so slot 3 reuses subnet 1 (a duplicate entry is harmless).
+PUB=($(aws ec2 describe-subnets --region "$REGION" \
+  --filters Name=vpc-id,Values="$VPC_ID" Name=tag:kubernetes.io/role/elb,Values=1 \
+  --query 'Subnets[].CidrBlock' --output text))
 for f in "$W9_DIR"/monitoring/*.yaml; do
   case "$f" in *values*|*secret*) continue ;; esac
-  if grep -q "^apiVersion:" "$f"; then kubectl apply -f "$f"; fi
+  if grep -q "^apiVersion:" "$f"; then
+    sed -e "s#PUBLIC_SUBNET_CIDR_1#${PUB[0]}#g" \
+        -e "s#PUBLIC_SUBNET_CIDR_2#${PUB[1]}#g" \
+        -e "s#PUBLIC_SUBNET_CIDR_3#${PUB[0]}#g" "$f" | kubectl apply -f -
+  fi
 done
 
 # -----------------------------------------------------------------------------
