@@ -12,7 +12,7 @@ NS=crud
 DEPLOY=${DEPLOY:-backend}
 OUT=$ROOT/docs/metrics.md
 
-last() { grep "phase=$1 " "$LOG" 2>/dev/null | tail -1 | sed 's/.*seconds=//' ; }
+last() { grep "phase=$1 " "$LOG" 2>/dev/null | tail -1 | sed 's/.*seconds=//' || true; }
 fmt()  { [ -n "$1" ] && printf '%dm %02ds' $(( $1 / 60 )) $(( $1 % 60 )) || echo "TODO"; }
 
 UP=$(last TOTAL); TF=$(last terraform-apply); DOWN=$(last TEARDOWN)
