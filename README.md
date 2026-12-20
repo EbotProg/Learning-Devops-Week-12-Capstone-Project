@@ -80,4 +80,4 @@ The foundation stack costs cents a month (ECR storage).
 
 ## Author
 
-Achale Ebot · [[LinkedIn URL]]
+Achale Ebot · linkedin.com/in/achale-ebot-97bb29224
